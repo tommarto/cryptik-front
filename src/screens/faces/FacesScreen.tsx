@@ -11,7 +11,7 @@ import { useCreateFace, useFaces } from '../../hooks/useFaces'
 import { faceFileRejection, faceNameFromFile } from '../../services/faceService'
 import { FACE_MAX_BYTES, FaceSyncStatus, isFacePending, type Face } from '../../types/face'
 import { FaceCard } from './FaceCard'
-import { RetentionField } from './RetentionField'
+import { RetentionField } from '../../components/composites/RetentionField'
 
 enum FaceFilter {
   All = 'all',

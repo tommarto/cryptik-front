@@ -10,6 +10,7 @@ import { AuthLayout } from './components/layout/AuthLayout'
 import { RequireAuth } from './components/layout/RequireAuth'
 import { FacesScreen } from './screens/faces/FacesScreen'
 import { GalleryScreen } from './screens/gallery/GalleryScreen'
+import { ImageScreen } from './screens/image/ImageScreen'
 import { InfiniteTalkScreen } from './screens/lipsync/InfiniteTalkScreen'
 import { LoginScreen } from './screens/auth/LoginScreen'
 import { SeedanceScreen } from './screens/seedance/SeedanceScreen'
@@ -27,6 +28,7 @@ export const router = createBrowserRouter(
           <Route index element={<Navigate to={AppRoutes.Gallery} replace />} />
           <Route path="lipsync/infinitetalk" element={<InfiniteTalkScreen />} />
           <Route path="video/seedance" element={<SeedanceScreen />} />
+          <Route path="image/generate" element={<ImageScreen />} />
           <Route path="gallery" element={<GalleryScreen />} />
           <Route path="faces" element={<FacesScreen />} />
           <Route path="*" element={<NotFoundScreen />} />

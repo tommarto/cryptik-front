@@ -7,6 +7,7 @@ import {
   type WorkflowExecution,
 } from '../types/workflow'
 import type {
+  CreateImagePayload,
   CreateLipsyncPayload,
   CreateSeedancePayload,
 } from '../types/workflow'
@@ -111,6 +112,27 @@ export const workflowService = {
 
     if (error) throw new Error(await readFunctionError(error))
     return data.execution as { id: string; awaiting_faces?: boolean }
+  },
+
+  createImage: async (payload: CreateImagePayload): Promise<{ id: string }> => {
+    const { data, error } = await supabase.functions.invoke(
+      'create-image-execution',
+      {
+        body: {
+          prompt: payload.prompt.trim(),
+          name: payload.taskName.trim() || undefined,
+          model: payload.model,
+          references: payload.references,
+          aspectRatio: payload.aspectRatio,
+          resolution: payload.resolution,
+          options: payload.options,
+          sourceExecutionId: payload.sourceExecutionId,
+        },
+      },
+    )
+
+    if (error) throw new Error(await readFunctionError(error))
+    return data.execution as { id: string }
   },
 
   getVideoUrl: async (executionId: string, download = false): Promise<string> => {

@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Download, Loader2, Play, RotateCcw, TriangleAlert } from 'lucide-react'
+import { Download, Expand, Loader2, Play, RotateCcw, TriangleAlert } from 'lucide-react'
 import { AppRoutes } from '../../config/routes'
 import { Badge } from '../../components/ui/Badge'
 import { BadgeTone } from '../../constants/ui'
@@ -8,10 +8,16 @@ import { DownloadState, useVideoDownload } from '../../hooks/useVideoDownload'
 import type { GalleryUser } from '../../services/galleryService'
 import {
   ExecutionStatus,
+  MediaType,
   WorkflowTypeCode,
   type ReuseExecutionState,
   type WorkflowExecution,
 } from '../../types/workflow'
+
+const REUSE_ROUTE: Partial<Record<string, AppRoutes>> = {
+  [WorkflowTypeCode.Seedance]: AppRoutes.Seedance,
+  [WorkflowTypeCode.Image]: AppRoutes.Image,
+}
 
 const STATUS = {
   [ExecutionStatus.Queued]: { label: 'En cola', tone: BadgeTone.Warning },
@@ -33,13 +39,14 @@ export function GalleryOverlay({
 }) {
   const status = STATUS[execution.status]
   const playable = execution.status === ExecutionStatus.Completed
-  const reusable = execution.workflowTypeCode === WorkflowTypeCode.Seedance
+  const reuseRoute = execution.workflowTypeCode ? REUSE_ROUTE[execution.workflowTypeCode] : undefined
+  const OpenIcon = execution.resultMediaType === MediaType.Image ? Expand : Play
 
   return (
     <div className="pointer-events-none absolute inset-0">
       {playable && (
         <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:bg-slate-950/40 group-hover:opacity-100">
-          <Play className="size-8 text-white" fill="currentColor" />
+          <OpenIcon className="size-8 text-white" fill={OpenIcon === Play ? 'currentColor' : 'none'} />
         </span>
       )}
 
@@ -66,7 +73,7 @@ export function GalleryOverlay({
       )}
 
       <span className="absolute bottom-1.5 right-1.5 flex items-center gap-1.5">
-        {reusable && <ReuseButton execution={execution} />}
+        {reuseRoute && <ReuseButton execution={execution} route={reuseRoute} />}
         {playable && <DownloadButton executionId={execution.id} />}
         <Badge tone={status.tone}>{status.label}</Badge>
       </span>
@@ -96,7 +103,7 @@ function DownloadButton({ executionId }: { executionId: string }) {
     <button
       type="button"
       onClick={handleClick}
-      aria-label="Descargar video"
+      aria-label="Descargar"
       title={
         state === DownloadState.Error
           ? 'No se pudo descargar. Reintentar.'
@@ -115,13 +122,13 @@ function DownloadButton({ executionId }: { executionId: string }) {
   )
 }
 
-function ReuseButton({ execution }: { execution: WorkflowExecution }) {
+function ReuseButton({ execution, route }: { execution: WorkflowExecution; route: AppRoutes }) {
   const navigate = useNavigate()
 
   function handleClick(event: MouseEvent) {
     event.stopPropagation()
     const state: ReuseExecutionState = { reuseExecution: execution }
-    void navigate(AppRoutes.Seedance, { state })
+    void navigate(route, { state })
   }
 
   return (

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { workflowService, type CreatePhase } from '../services/workflowService'
 import type {
+  CreateImagePayload,
   CreateLipsyncPayload,
   CreateSeedancePayload,
 } from '../types/workflow'
@@ -51,6 +52,18 @@ export function useCreateSeedance() {
   return useMutation({
     mutationFn: (payload: CreateSeedancePayload) =>
       workflowService.createSeedance(payload),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: executionKeys.all })
+    },
+  })
+}
+
+export function useCreateImage() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (payload: CreateImagePayload) =>
+      workflowService.createImage(payload),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: executionKeys.all })
     },

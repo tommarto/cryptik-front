@@ -41,6 +41,7 @@ export function AssetPickerModal({
   acceptedTypes,
   fileRejectionReason,
   facesEnabled = false,
+  mediaTypes,
 }: {
   open: boolean
   onClose: () => void
@@ -51,6 +52,7 @@ export function AssetPickerModal({
   acceptedTypes: string
   fileRejectionReason?: (file: File) => string | null
   facesEnabled?: boolean
+  mediaTypes?: MediaType[]
 }) {
   const [filter, setFilter] = useState<Filter>(null)
   const showingFaces = filter === FACES_FILTER
@@ -61,9 +63,13 @@ export function AssetPickerModal({
   const fileInput = useRef<HTMLInputElement>(null)
   const queryClient = useQueryClient()
 
+  const filters = FILTERS.filter(
+    (option) => option.value === null || !mediaTypes || mediaTypes.includes(option.value as MediaType),
+  )
+
   const library = useMediaLibrary(
     workflowTypeCode,
-    filter && filter !== FACES_FILTER ? [filter] : [],
+    filter && filter !== FACES_FILTER ? [filter] : (mediaTypes ?? []),
     open && !showingFaces,
   )
   const faceLibrary = useFaces(open && showingFaces)
@@ -142,7 +148,7 @@ export function AssetPickerModal({
   return (
     <Modal open={open} onClose={onClose} title="Agregar contenido">
       <div className="mb-4 flex flex-wrap gap-2">
-        {(facesEnabled ? [...FILTERS, FACES_OPTION] : FILTERS).map((option) => (
+        {(facesEnabled ? [...filters, FACES_OPTION] : filters).map((option) => (
           <button
             key={option.label}
             type="button"

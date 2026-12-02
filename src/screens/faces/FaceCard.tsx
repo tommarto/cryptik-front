@@ -6,7 +6,7 @@ import { Spinner } from '../../components/ui/Spinner'
 import { BadgeTone, ButtonSize, ButtonVariant } from '../../constants/ui'
 import { useDeleteFace, useDesyncFace, useSyncFace, useUpdateFace } from '../../hooks/useFaces'
 import { FACE_STATUS_LABEL, FaceSyncStatus, type Face } from '../../types/face'
-import { RetentionField } from './RetentionField'
+import { RetentionField } from '../../components/composites/RetentionField'
 
 const STATUS_TONE: Record<FaceSyncStatus, BadgeTone> = {
   [FaceSyncStatus.Unsynced]: BadgeTone.Neutral,

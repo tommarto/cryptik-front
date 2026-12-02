@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ScanFace } from "lucide-react";
 import { CheckboxSelect } from "../../components/composites/CheckboxSelect";
+import { CreateFaceModal } from "../../components/composites/CreateFaceModal";
 import { Modal } from "../../components/composites/Modal";
 import { Spinner } from "../../components/ui/Spinner";
 import { useGallery } from "../../hooks/useGallery";
@@ -273,16 +275,41 @@ function PlayerModal({
     execution?.id ?? null,
     Boolean(execution),
   );
+  const [faceOpen, setFaceOpen] = useState(false);
+  const isImage = execution?.resultMediaType === MediaType.Image;
+  const mediaId = execution?.context.media_id;
 
   return (
     <Modal
       open={Boolean(execution)}
       onClose={onClose}
-      title={execution?.context.name ?? "Resultado"}
+      title={
+        [execution?.context.name ?? "Resultado", execution?.context.model_name]
+          .filter(Boolean)
+          .join(" · ")
+      }
     >
-      <div className="flex min-h-64 items-center justify-center">
+      <div className="flex min-h-64 flex-col items-center justify-center gap-4">
         {isPending ? (
           <Spinner />
+        ) : videoUrl && isImage ? (
+          <>
+            <img
+              src={videoUrl}
+              alt={execution?.context.name ?? ""}
+              className="max-h-[65vh] rounded-lg object-contain"
+            />
+            {mediaId && (
+              <button
+                type="button"
+                onClick={() => setFaceOpen(true)}
+                className="flex h-8 items-center gap-2 rounded-lg bg-slate-800 px-3 text-xs font-medium text-slate-200 ring-1 ring-slate-700 transition-colors hover:bg-slate-700"
+              >
+                <ScanFace className="size-3.5" />
+                Usar como cara
+              </button>
+            )}
+          </>
         ) : videoUrl ? (
           <video
             src={videoUrl}
@@ -291,9 +318,19 @@ function PlayerModal({
             className="max-h-[65vh] rounded-lg"
           />
         ) : (
-          <p className="text-xs text-slate-500">No se pudo cargar el video.</p>
+          <p className="text-xs text-slate-500">No se pudo cargar el archivo.</p>
         )}
       </div>
+
+      {mediaId && faceOpen && (
+        <CreateFaceModal
+          open={faceOpen}
+          onClose={() => setFaceOpen(false)}
+          mediaId={mediaId}
+          imageUrl={videoUrl}
+          defaultName={execution?.context.name ?? ""}
+        />
+      )}
     </Modal>
   );
 }

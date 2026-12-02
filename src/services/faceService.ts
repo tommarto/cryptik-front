@@ -126,6 +126,26 @@ export const faceService = {
     return { id: data.face.id, warning: data.warning }
   },
 
+  createFromMedia: async ({
+    mediaId,
+    name,
+    retentionDays,
+    sync,
+  }: {
+    mediaId: string
+    name: string
+    retentionDays: number | null
+    sync: boolean
+  }): Promise<{ id: string; warning?: string }> => {
+    const data = await invoke<{ face: { id: string }; warning?: string }>('create-face', {
+      mediaId,
+      name,
+      retentionDays,
+      sync,
+    })
+    return { id: data.face.id, warning: data.warning }
+  },
+
   update: (faceId: string, changes: { name?: string; retentionDays?: number | null }) =>
     invoke('update-face', { faceId, ...changes }),
 

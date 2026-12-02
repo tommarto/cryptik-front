@@ -32,6 +32,10 @@ export function useCreateFace() {
   return useFaceMutation(faceService.create)
 }
 
+export function useCreateFaceFromMedia() {
+  return useFaceMutation(faceService.createFromMedia)
+}
+
 export function useUpdateFace() {
   return useFaceMutation(
     ({ faceId, ...changes }: { faceId: string; name?: string; retentionDays?: number | null }) =>

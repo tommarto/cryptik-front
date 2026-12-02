@@ -24,9 +24,15 @@ export type LipsyncContext = {
   awaiting_faces?: boolean
 }
 
+export type ExecutionContext = LipsyncContext & {
+  model_name?: string | null
+  media_id?: string | null
+}
+
 export enum WorkflowTypeCode {
   Lipsync = 'LIPSYNC',
   Seedance = 'SEEDANCE',
+  Image = 'IMAGE',
 }
 
 export type WorkflowExecution = {
@@ -35,7 +41,7 @@ export type WorkflowExecution = {
   status: ExecutionStatus
   resultMediaType: MediaType
   workflowTypeCode?: string
-  context: LipsyncContext
+  context: ExecutionContext
   errorMessage: string | null
   requestedAt: string
   startedAt: string | null
@@ -75,4 +81,31 @@ export type SeedanceContext = {
   duration?: number
   aspect_ratio?: string
   resolution?: string
+}
+
+export type ImageGenerationOptions = {
+  quality?: string
+  transparent?: boolean
+}
+
+export type CreateImagePayload = {
+  prompt: string
+  taskName: string
+  model: string
+  references: SeedanceReference[]
+  aspectRatio: string
+  resolution: string
+  options: ImageGenerationOptions
+  sourceExecutionId?: string
+}
+
+export type ImageContext = {
+  name?: string | null
+  prompt?: string
+  model?: string
+  model_name?: string
+  references?: SeedanceReference[]
+  aspect_ratio?: string
+  resolution?: string
+  options?: ImageGenerationOptions
 }
