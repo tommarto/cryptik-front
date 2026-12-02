@@ -9,6 +9,7 @@ import { useVideoUrl } from '../../hooks/useVideoUrl'
 import { DownloadState, useVideoDownload } from '../../hooks/useVideoDownload'
 import { ExecutionStatus, MediaType, type WorkflowExecution } from '../../types/workflow'
 import { CreateFaceModal } from './CreateFaceModal'
+import { LoadedImage } from './LoadedImage'
 import { formatElapsed } from '../../utils/time'
 
 export function ExecutionPreview({
@@ -72,7 +73,8 @@ export function ExecutionPreview({
             <Spinner />
           ) : videoUrl && isImage ? (
             <a href={videoUrl} target="_blank" rel="noreferrer" className="flex size-full items-center justify-center">
-              <img
+              <LoadedImage
+                key={videoUrl}
                 src={videoUrl}
                 alt={execution.context.name ?? ''}
                 className="max-h-full max-w-full rounded-lg object-contain"
