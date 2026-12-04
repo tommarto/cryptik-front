@@ -31,7 +31,7 @@ export type ExecutionContext = LipsyncContext & {
 
 export enum WorkflowTypeCode {
   Lipsync = 'LIPSYNC',
-  Seedance = 'SEEDANCE',
+  Video = 'VIDEO',
   Image = 'IMAGE',
 }
 
@@ -57,30 +57,34 @@ export type CreateLipsyncPayload = {
   taskName: string
 }
 
-export type CreateSeedancePayload = {
+export type CreateVideoPayload = {
+  model: string
   prompt: string
   taskName: string
-  references: SeedanceReference[]
+  references: GenerationReference[]
   duration: number
   aspectRatio: string
   resolution: string
+  dynamicRange?: string
   sourceExecutionId?: string
 }
 
-export type SeedanceReference = {
+export type GenerationReference = {
   kind: AssetKind
   id: string
 }
 
-export type SeedanceContext = {
+export type VideoContext = {
   name?: string | null
   prompt?: string
-  references?: SeedanceReference[]
+  model?: string
+  references?: GenerationReference[]
   asset_media_ids?: string[]
   awaiting_faces?: boolean
   duration?: number
   aspect_ratio?: string
   resolution?: string
+  dynamic_range?: string
 }
 
 export type ImageGenerationOptions = {
@@ -92,7 +96,7 @@ export type CreateImagePayload = {
   prompt: string
   taskName: string
   model: string
-  references: SeedanceReference[]
+  references: GenerationReference[]
   aspectRatio: string
   resolution: string
   options: ImageGenerationOptions
@@ -104,7 +108,7 @@ export type ImageContext = {
   prompt?: string
   model?: string
   model_name?: string
-  references?: SeedanceReference[]
+  references?: GenerationReference[]
   aspect_ratio?: string
   resolution?: string
   options?: ImageGenerationOptions

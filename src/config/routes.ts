@@ -2,7 +2,7 @@ export enum AppRoutes {
   Home = '/',
   Login = '/login',
   InfiniteTalk = '/lipsync/infinitetalk',
-  Seedance = '/video/seedance',
+  Video = '/video/generate',
   Image = '/image/generate',
   Gallery = '/gallery',
   Faces = '/faces',

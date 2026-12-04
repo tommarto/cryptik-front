@@ -50,6 +50,9 @@ type LibraryRow = {
   display_name: string | null
   thumbnail_url: string | null
   created_at: string
+  content_type?: string | null
+  width?: number | null
+  height?: number | null
 }
 
 export const mediaService = {
@@ -73,6 +76,9 @@ export const mediaService = {
       displayName: row.display_name,
       thumbnailUrl: row.thumbnail_url,
       createdAt: row.created_at,
+      contentType: row.content_type ?? null,
+      width: row.width ?? null,
+      height: row.height ?? null,
     }))
   },
 
@@ -91,6 +97,9 @@ export const mediaService = {
       displayName: row.display_name,
       thumbnailUrl: row.thumbnail_url,
       createdAt: row.created_at,
+      contentType: row.content_type ?? null,
+      width: row.width ?? null,
+      height: row.height ?? null,
     }))
   },
 

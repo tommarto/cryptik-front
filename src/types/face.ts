@@ -27,6 +27,7 @@ export type Face = {
   inUse: boolean
   queuePosition: number | null
   etaMinutes: number | null
+  contentType: string | null
   width: number | null
   height: number | null
   thumbnailUrl: string | null

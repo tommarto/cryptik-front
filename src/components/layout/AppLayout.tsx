@@ -15,7 +15,7 @@ const STORAGE_KEY = 'sidebar:collapsed'
 const ITEMS: SidebarItem[] = [
   { label: 'Galería', to: AppRoutes.Gallery, icon: LayoutGrid },
   { label: 'Lipsync', to: AppRoutes.InfiniteTalk, icon: Sparkles },
-  { label: 'Seedance', to: AppRoutes.Seedance, icon: Clapperboard },
+  { label: 'Video', to: AppRoutes.Video, icon: Clapperboard },
   { label: 'Imágenes', to: AppRoutes.Image, icon: ImagePlus },
   { label: 'Caras', to: AppRoutes.Faces, icon: ScanFace },
 ]

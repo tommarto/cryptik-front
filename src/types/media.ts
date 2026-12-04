@@ -15,6 +15,9 @@ export type LibraryAsset = {
   displayName: string | null
   thumbnailUrl: string | null
   createdAt: string
+  contentType?: string | null
+  width?: number | null
+  height?: number | null
 }
 
 export function assetCaption(asset: LibraryAsset): string | null {
@@ -38,6 +41,7 @@ export function faceAsset(face: Face): LibraryAsset {
     displayName: face.name,
     thumbnailUrl: face.thumbnailUrl,
     createdAt: face.createdAt,
+    contentType: face.contentType,
   }
 }
 

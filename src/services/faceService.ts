@@ -29,6 +29,7 @@ type FaceRow = {
   in_use: boolean
   queue_position: number | null
   eta_minutes: number | null
+  content_type?: string | null
   width: number | null
   height: number | null
   thumbnail_url: string | null
@@ -50,6 +51,7 @@ function toFace(row: FaceRow): Face {
     inUse: row.in_use,
     queuePosition: row.queue_position,
     etaMinutes: row.eta_minutes,
+    contentType: row.content_type ?? null,
     width: row.width,
     height: row.height,
     thumbnailUrl: row.thumbnail_url,

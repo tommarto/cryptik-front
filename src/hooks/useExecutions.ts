@@ -4,7 +4,7 @@ import { workflowService, type CreatePhase } from '../services/workflowService'
 import type {
   CreateImagePayload,
   CreateLipsyncPayload,
-  CreateSeedancePayload,
+  CreateVideoPayload,
 } from '../types/workflow'
 
 export const executionKeys = {
@@ -46,12 +46,12 @@ export function useCreateLipsync() {
   return { ...mutation, phase }
 }
 
-export function useCreateSeedance() {
+export function useCreateVideo() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (payload: CreateSeedancePayload) =>
-      workflowService.createSeedance(payload),
+    mutationFn: (payload: CreateVideoPayload) =>
+      workflowService.createVideo(payload),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: executionKeys.all })
     },

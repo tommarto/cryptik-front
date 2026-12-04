@@ -13,8 +13,8 @@ import { GalleryScreen } from './screens/gallery/GalleryScreen'
 import { ImageScreen } from './screens/image/ImageScreen'
 import { InfiniteTalkScreen } from './screens/lipsync/InfiniteTalkScreen'
 import { LoginScreen } from './screens/auth/LoginScreen'
-import { SeedanceScreen } from './screens/seedance/SeedanceScreen'
 import { NotFoundScreen } from './screens/NotFoundScreen'
+import { VideoScreen } from './screens/video/VideoScreen'
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -27,7 +27,8 @@ export const router = createBrowserRouter(
         <Route path={AppRoutes.Home} element={<AppLayout />}>
           <Route index element={<Navigate to={AppRoutes.Gallery} replace />} />
           <Route path="lipsync/infinitetalk" element={<InfiniteTalkScreen />} />
-          <Route path="video/seedance" element={<SeedanceScreen />} />
+          <Route path="video/generate" element={<VideoScreen />} />
+          <Route path="video/seedance" element={<Navigate to={AppRoutes.Video} replace />} />
           <Route path="image/generate" element={<ImageScreen />} />
           <Route path="gallery" element={<GalleryScreen />} />
           <Route path="faces" element={<FacesScreen />} />

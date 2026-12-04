@@ -9,7 +9,7 @@ import {
 import type {
   CreateImagePayload,
   CreateLipsyncPayload,
-  CreateSeedancePayload,
+  CreateVideoPayload,
 } from '../types/workflow'
 import { readFunctionError } from '../utils/functionError'
 
@@ -92,19 +92,21 @@ export const workflowService = {
     return toExecution(data.execution as ExecutionRow)
   },
 
-  createSeedance: async (
-    payload: CreateSeedancePayload,
+  createVideo: async (
+    payload: CreateVideoPayload,
   ): Promise<{ id: string; awaiting_faces?: boolean }> => {
     const { data, error } = await supabase.functions.invoke(
-      'create-seedance-execution',
+      'create-video-execution',
       {
         body: {
+          model: payload.model,
           prompt: payload.prompt.trim(),
           name: payload.taskName.trim() || undefined,
           references: payload.references,
           duration: payload.duration,
           aspectRatio: payload.aspectRatio,
           resolution: payload.resolution,
+          dynamicRange: payload.dynamicRange,
           sourceExecutionId: payload.sourceExecutionId,
         },
       },

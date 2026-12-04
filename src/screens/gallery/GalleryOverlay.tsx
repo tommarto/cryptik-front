@@ -15,7 +15,7 @@ import {
 } from '../../types/workflow'
 
 const REUSE_ROUTE: Partial<Record<string, AppRoutes>> = {
-  [WorkflowTypeCode.Seedance]: AppRoutes.Seedance,
+  [WorkflowTypeCode.Video]: AppRoutes.Video,
   [WorkflowTypeCode.Image]: AppRoutes.Image,
 }
 

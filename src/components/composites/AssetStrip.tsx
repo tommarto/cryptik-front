@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react'
+import { AlertTriangle, Plus, X } from 'lucide-react'
 import type { LabeledAsset } from '../../utils/assetLabels'
 import { ASSET_ICON } from './assetIcons'
 import { FaceStatusDot } from './FaceStatusDot'
@@ -10,24 +10,35 @@ export function AssetStrip({
   total,
   onAdd,
   onRemove,
+  issues = {},
 }: {
   assets: LabeledAsset[]
   total: number
   onAdd: () => void
   onRemove: (assetId: string) => void
+  issues?: Record<string, string>
 }) {
+  const issueList = [...new Set(Object.values(issues))]
+
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between">
         <p className="text-xs font-medium text-slate-300">Contenido</p>
-        <span className="font-mono text-[11px] text-slate-600">
+        <span
+          className={`font-mono text-[11px] ${assets.length > total ? 'text-red-400' : 'text-slate-600'}`}
+        >
           {assets.length}/{total}
         </span>
       </div>
 
       <div className="flex flex-wrap gap-2 rounded-lg border border-slate-800 bg-slate-950/30 p-2">
         {assets.map((asset) => (
-          <AssetTile key={assetKey(asset)} asset={asset} onRemove={onRemove} />
+          <AssetTile
+            key={assetKey(asset)}
+            asset={asset}
+            issue={issues[assetKey(asset)]}
+            onRemove={onRemove}
+          />
         ))}
 
         <button
@@ -40,6 +51,14 @@ export function AssetStrip({
           <Plus className="size-4" />
         </button>
       </div>
+
+      {issueList.length > 0 && (
+        <ul className="mt-1.5 space-y-0.5 text-[11px] text-red-400">
+          {issueList.map((issue) => (
+            <li key={issue}>{issue}</li>
+          ))}
+        </ul>
+      )}
 
       {assets.length === 0 && (
         <p className="mt-1.5 text-[11px] text-slate-600">
@@ -55,17 +74,19 @@ export function AssetStrip({
 
 function AssetTile({
   asset,
+  issue,
   onRemove,
 }: {
   asset: LabeledAsset
+  issue?: string
   onRemove: (assetId: string) => void
 }) {
   const Fallback = ASSET_ICON[asset.mediaType]
 
   return (
     <div
-      className="group relative size-16 shrink-0 overflow-hidden rounded-md bg-slate-900 ring-1 ring-slate-800"
-      title={`Mencionalo como @${asset.label}`}
+      className={`group relative size-16 shrink-0 overflow-hidden rounded-md bg-slate-900 ${issue ? 'ring-2 ring-red-500' : 'ring-1 ring-slate-800'}`}
+      title={issue ?? `Mencionalo como @${asset.label}`}
     >
       {asset.thumbnailUrl ? (
         <img
@@ -79,7 +100,13 @@ function AssetTile({
         </span>
       )}
 
-      {asset.syncStatus && asset.syncStatus !== FaceSyncStatus.Synced && (
+      {issue && (
+        <span className="absolute inset-0 flex items-center justify-center bg-red-950/50 text-red-300">
+          <AlertTriangle className="size-4" />
+        </span>
+      )}
+
+      {!issue && asset.syncStatus && asset.syncStatus !== FaceSyncStatus.Synced && (
         <span className="absolute left-0.5 top-0.5">
           <FaceStatusDot status={asset.syncStatus} />
         </span>

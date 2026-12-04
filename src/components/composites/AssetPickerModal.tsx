@@ -41,6 +41,7 @@ export function AssetPickerModal({
   acceptedTypes,
   fileRejectionReason,
   facesEnabled = false,
+  syncNewFaces = true,
   mediaTypes,
 }: {
   open: boolean
@@ -52,6 +53,7 @@ export function AssetPickerModal({
   acceptedTypes: string
   fileRejectionReason?: (file: File) => string | null
   facesEnabled?: boolean
+  syncNewFaces?: boolean
   mediaTypes?: MediaType[]
 }) {
   const [filter, setFilter] = useState<Filter>(null)
@@ -103,7 +105,7 @@ export function AssetPickerModal({
             file,
             name: faceNameFromFile(file),
             retentionDays: null,
-            sync: true,
+            sync: syncNewFaces,
           })
           if (created.warning) setError(created.warning)
         }

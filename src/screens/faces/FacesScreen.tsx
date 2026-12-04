@@ -99,7 +99,7 @@ export function FacesScreen() {
         <div>
           <h1 className="text-2xl font-bold text-slate-50">Caras</h1>
           <p className="mt-1 text-sm text-slate-400">
-            La biblioteca de caras IA. Solo las disponibles en BytePlus se pueden usar en Seedance.
+            La biblioteca de caras IA. Seedance solo usa las disponibles en BytePlus; Kling las usa todas.
           </p>
         </div>
 

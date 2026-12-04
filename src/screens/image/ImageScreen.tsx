@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Bot, Frame, Gem, Layers, Sparkles } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
@@ -8,6 +8,7 @@ import { AssetPickerModal } from '../../components/composites/AssetPickerModal'
 import { AssetStrip } from '../../components/composites/AssetStrip'
 import { PromptWithMentions } from '../../components/composites/PromptWithMentions'
 import { SettingOption, SettingPill } from '../../components/composites/SettingPill'
+import { ToggleChip } from '../../components/composites/ToggleChip'
 import { GenerationLayout } from '../../components/layout/GenerationLayout'
 import { ButtonVariant } from '../../constants/ui'
 import { useCreateImage } from '../../hooks/useExecutions'
@@ -336,40 +337,5 @@ export function ImageScreen() {
         />
       </GenerationLayout>
     </>
-  )
-}
-
-function ToggleChip({
-  icon,
-  label,
-  checked,
-  disabled = false,
-  title,
-  onChange,
-}: {
-  icon: ReactNode
-  label: string
-  checked: boolean
-  disabled?: boolean
-  title?: string
-  onChange: (checked: boolean) => void
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      title={title}
-      onClick={() => onChange(!checked)}
-      className={`flex h-8 items-center gap-2 rounded-lg px-3 text-xs font-medium ring-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-        checked
-          ? 'bg-indigo-600/15 text-indigo-300 ring-indigo-500/30'
-          : 'bg-slate-800 text-slate-300 ring-slate-700 hover:bg-slate-700'
-      }`}
-    >
-      {icon}
-      {label}
-    </button>
   )
 }
