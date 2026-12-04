@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Clock, Frame, Gem } from 'lucide-react'
+import { Bot, Clock, Frame, Gem, Sun } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { AssetPickerModal } from '../../components/composites/AssetPickerModal'
@@ -10,14 +10,15 @@ import {
   SettingOption,
   SettingPill,
 } from '../../components/composites/SettingPill'
+import { ToggleChip } from '../../components/composites/ToggleChip'
 import { GenerationLayout } from '../../components/layout/GenerationLayout'
 import { Spinner } from '../../components/ui/Spinner'
 import { ButtonVariant } from '../../constants/ui'
-import { useCreateSeedance } from '../../hooks/useExecutions'
+import { useCreateVideo } from '../../hooks/useExecutions'
 import {
   WorkflowTypeCode,
   type ReuseExecutionState,
-  type SeedanceContext,
+  type VideoContext,
   type WorkflowExecution,
 } from '../../types/workflow'
 import { AssetKind, countByType, type LibraryAsset } from '../../types/media'
@@ -25,22 +26,26 @@ import { useFaces } from '../../hooks/useFaces'
 import { mediaService } from '../../services/mediaService'
 import { labelAssets } from '../../utils/assetLabels'
 import {
+  ACCEPTED_UPLOAD_TYPES,
   ASPECT_RATIO_LABEL,
   AspectRatio,
   DEFAULT_SETTINGS,
   Duration,
-  MAX_DURATION_SECONDS,
-  MAX_ASSETS_TOTAL,
-  MIN_DURATION_SECONDS,
+  DynamicRange,
+  RESOLUTION_LABEL,
   Resolution,
-  ACCEPTED_UPLOAD_TYPES,
+  VIDEO_MODELS,
+  VideoModel,
+  assetIssues,
   assetLimitReason,
-  fileRejectionReason,
-  Duration as DurationMode,
   durationLabel,
-} from './seedanceOptions'
+  fileRejectionReason,
+  hdrAvailable,
+  isVideoModel,
+  withModel,
+} from './videoModels'
 
-export function SeedanceScreen() {
+export function VideoScreen() {
   const [taskName, setTaskName] = useState('')
   const [prompt, setPrompt] = useState('')
   const [assets, setAssets] = useState<LibraryAsset[]>([])
@@ -50,8 +55,12 @@ export function SeedanceScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [sourceExecutionId, setSourceExecutionId] = useState<string>()
 
-  const createSeedance = useCreateSeedance()
+  const createVideo = useCreateVideo()
+  const spec = VIDEO_MODELS[settings.model]
   const counts = countByType(assets)
+  const issues = assetIssues(settings.model, assets)
+  const blocked = Object.keys(issues).length > 0
+  const hdrEnabled = hdrAvailable(settings)
 
   const hasFaces = assets.some((asset) => asset.kind === AssetKind.Face)
   const { data: faceLibrary } = useFaces(hasFaces)
@@ -61,28 +70,35 @@ export function SeedanceScreen() {
 
   const labeled = labelAssets(
     assets.map((asset) =>
-      asset.kind === AssetKind.Face
+      asset.kind === AssetKind.Face && spec.syncsFaces
         ? { ...asset, syncStatus: liveStatus.get(asset.id) ?? asset.syncStatus }
-        : asset,
+        : asset.kind === AssetKind.Face
+          ? { ...asset, syncStatus: undefined }
+          : asset,
     ),
   )
 
   async function generate() {
-    if (!prompt.trim()) return
+    if (!prompt.trim() || blocked) return
 
     setError(null)
     try {
-      const execution = await createSeedance.mutateAsync({
+      const execution = await createVideo.mutateAsync({
+        model: settings.model,
         prompt,
         taskName,
         references: assets.map((asset) => ({
           kind: asset.kind ?? AssetKind.Media,
           id: asset.id,
         })),
-        duration:
-          settings.duration === DurationMode.Auto ? -1 : settings.duration,
+        duration: settings.duration === Duration.Auto ? -1 : settings.duration,
         aspectRatio: settings.aspectRatio,
         resolution: settings.resolution,
+        dynamicRange: spec.hdrResolutions.length
+          ? hdrEnabled && settings.hdr
+            ? DynamicRange.Hdr
+            : DynamicRange.Sdr
+          : undefined,
         sourceExecutionId,
       })
       setSelectedId(execution.id)
@@ -99,7 +115,7 @@ export function SeedanceScreen() {
         return current.filter((item) => item.id !== asset.id)
       }
 
-      const reason = assetLimitReason(countByType(current), asset.mediaType)
+      const reason = assetLimitReason(settings.model, countByType(current), asset.mediaType)
       if (reason) {
         setError(reason)
         return current
@@ -110,15 +126,23 @@ export function SeedanceScreen() {
   }
 
   async function load(execution: WorkflowExecution) {
-    const context = execution.context as SeedanceContext
+    const context = execution.context as VideoContext
+    const model = isVideoModel(context.model) ? context.model : DEFAULT_SETTINGS.model
 
     setError(null)
     setTaskName(context.name ?? '')
     setPrompt(context.prompt ?? '')
-    setSettings({
-      duration: context.duration === -1 ? DurationMode.Auto : (context.duration ?? DEFAULT_SETTINGS.duration),
-      aspectRatio: (context.aspect_ratio as AspectRatio) ?? DEFAULT_SETTINGS.aspectRatio,
-      resolution: (context.resolution as Resolution) ?? DEFAULT_SETTINGS.resolution,
+    setSettings((current) => {
+      const base = withModel(current, model)
+      return {
+        ...base,
+        duration: context.duration === -1 || context.duration === undefined ? Duration.Auto : context.duration,
+        aspectRatio: VIDEO_MODELS[model].aspectRatios.includes(context.aspect_ratio as AspectRatio)
+          ? (context.aspect_ratio as AspectRatio)
+          : DEFAULT_SETTINGS.aspectRatio,
+        resolution: (context.resolution as Resolution) ?? VIDEO_MODELS[model].defaultResolution,
+        hdr: context.dynamic_range === DynamicRange.Hdr,
+      }
     })
 
     setSourceExecutionId(execution.id)
@@ -161,7 +185,7 @@ export function SeedanceScreen() {
     setPrompt('')
     setAssets([])
     setSourceExecutionId(undefined)
-    setSettings(DEFAULT_SETTINGS)
+    setSettings((current) => withModel({ ...DEFAULT_SETTINGS, model: current.model }, current.model))
     setError(null)
   }
 
@@ -170,19 +194,20 @@ export function SeedanceScreen() {
       <AssetPickerModal
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        workflowTypeCode={WorkflowTypeCode.Seedance}
+        workflowTypeCode={WorkflowTypeCode.Video}
         selectedIds={assets.map((asset) => asset.id)}
         onToggle={toggleAsset}
-        disabledReason={(asset) => assetLimitReason(counts, asset.mediaType)}
+        disabledReason={(asset) => assetLimitReason(settings.model, counts, asset.mediaType)}
         acceptedTypes={ACCEPTED_UPLOAD_TYPES}
         fileRejectionReason={fileRejectionReason}
         facesEnabled
+        syncNewFaces={spec.syncsFaces}
       />
 
       <GenerationLayout
-        title="Cryptik - Seedance 2.5"
+        title="Cryptik - Generación de video"
         subtitle="Genera video a partir de un prompt y contenido de referencia."
-        workflowTypeCode={WorkflowTypeCode.Seedance}
+        workflowTypeCode={WorkflowTypeCode.Video}
         emptyQueueMessage="Todavía no generaste nada. Escribí un prompt para empezar."
         error={error}
         onDismissError={() => setError(null)}
@@ -194,16 +219,17 @@ export function SeedanceScreen() {
             <Button
               variant={ButtonVariant.Ghost}
               onClick={clear}
-              disabled={createSeedance.isPending}
+              disabled={createVideo.isPending}
             >
               Limpiar
             </Button>
             <Button
               onClick={generate}
-              disabled={!prompt.trim() || createSeedance.isPending}
+              disabled={!prompt.trim() || blocked || createVideo.isPending}
+              title={blocked ? 'Hay referencias o ajustes que este modelo no acepta.' : undefined}
             >
-              {createSeedance.isPending ? 'Encolando…' : 'Generar →'}
-              {createSeedance.isPending && <Spinner className="size-4" />}
+              {createVideo.isPending ? 'Encolando…' : 'Generar →'}
+              {createVideo.isPending && <Spinner className="size-4" />}
             </Button>
           </>
         }
@@ -216,9 +242,28 @@ export function SeedanceScreen() {
           maxLength={120}
         />
 
+        <SettingPill icon={<Bot className="size-3.5" />} value={spec.label} label="Modelo">
+          {(close) => (
+            <div className="w-full">
+              {Object.values(VideoModel).map((model) => (
+                <SettingOption
+                  key={model}
+                  label={`${VIDEO_MODELS[model].label} · ${VIDEO_MODELS[model].provider}`}
+                  selected={settings.model === model}
+                  onSelect={() => {
+                    setSettings((current) => withModel(current, model))
+                    close()
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </SettingPill>
+
         <AssetStrip
           assets={labeled}
-          total={MAX_ASSETS_TOTAL}
+          total={spec.maxTotal}
+          issues={issues}
           onAdd={() => setPickerOpen(true)}
           onRemove={(assetId) =>
             setAssets((current) =>
@@ -244,12 +289,12 @@ export function SeedanceScreen() {
 
                 <input
                   type="range"
-                  min={MIN_DURATION_SECONDS}
-                  max={MAX_DURATION_SECONDS}
+                  min={spec.minDuration}
+                  max={spec.maxDuration}
                   step={1}
                   value={
                     settings.duration === Duration.Auto
-                      ? MIN_DURATION_SECONDS
+                      ? spec.minDuration
                       : settings.duration
                   }
                   onChange={(event) =>
@@ -283,7 +328,7 @@ export function SeedanceScreen() {
           >
             {(close) => (
               <div className="max-h-56 w-full overflow-y-auto">
-                {Object.values(AspectRatio).map((ratio) => (
+                {spec.aspectRatios.map((ratio) => (
                   <SettingOption
                     key={ratio}
                     label={ASPECT_RATIO_LABEL[ratio]}
@@ -303,15 +348,15 @@ export function SeedanceScreen() {
 
           <SettingPill
             icon={<Gem className="size-3.5" />}
-            value={settings.resolution}
+            value={RESOLUTION_LABEL[settings.resolution]}
             label="Calidad"
           >
             {(close) => (
               <div className="w-full">
-                {Object.values(Resolution).map((resolution) => (
+                {spec.resolutions.map((resolution) => (
                   <SettingOption
                     key={resolution}
-                    label={resolution}
+                    label={RESOLUTION_LABEL[resolution]}
                     selected={settings.resolution === resolution}
                     onSelect={() => {
                       setSettings((current) => ({ ...current, resolution }))
@@ -323,6 +368,19 @@ export function SeedanceScreen() {
             )}
           </SettingPill>
         </div>
+
+        {spec.hdrResolutions.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <ToggleChip
+              icon={<Sun className="size-3.5" />}
+              label="HDR"
+              checked={hdrEnabled && settings.hdr}
+              disabled={!hdrEnabled}
+              title={hdrEnabled ? undefined : 'Solo en 1080p o 4K.'}
+              onChange={(hdr) => setSettings((current) => ({ ...current, hdr }))}
+            />
+          </div>
+        )}
 
         <PromptWithMentions
           label="Prompt"
